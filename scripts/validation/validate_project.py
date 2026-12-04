@@ -39,6 +39,42 @@ SETS = {
         "simulation_column": "pack_value_baseline_usd",
         "simulation_scenario": "Baseline",
     },
+    "EOE": {
+        "name": "Edge of Eternities",
+        "pack_price": 7.60,
+        "simulation_column": "pack_value_baseline_usd",
+        "simulation_scenario": "Baseline",
+    },
+    "TDM": {
+        "name": "Tarkir: Dragonstorm",
+        "pack_price": 6.58,
+        "simulation_column": "pack_value_baseline_usd",
+        "simulation_scenario": "Baseline",
+    },
+    "SOS": {
+        "name": "Secrets of Strixhaven",
+        "pack_price": 4.87,
+        "simulation_column": "pack_value_baseline_usd",
+        "simulation_scenario": "Baseline",
+    },
+    "FRA": {
+        "name": "Reality Fracture",
+        "pack_price": 5.02,
+        "simulation_column": "pack_value_baseline_usd",
+        "simulation_scenario": "Baseline",
+    },
+    "ECL": {
+        "name": "Lorwyn Eclipsed",
+        "pack_price": 4.84,
+        "simulation_column": "pack_value_baseline_usd",
+        "simulation_scenario": "Baseline",
+    },
+    "TLA": {
+        "name": "Avatar: The Last Airbender",
+        "pack_price": 4.87,
+        "simulation_column": "pack_value_baseline_usd",
+        "simulation_scenario": "Baseline",
+    },
 }
 
 TOLERANCE = 0.05
@@ -484,36 +520,42 @@ def validate_comparison_outputs():
         comparison = pd.read_csv(comparison_path)
 
         found_sets = set(comparison["set_code"].unique())
-        expected_sets = {"DFT", "FIN"}
+        expected_sets = set(SETS.keys())
 
         if found_sets == expected_sets:
             record(
                 "PASS",
                 "Cross-set comparison contents",
-                "Both DFT and FIN are included."
+                f"All {len(expected_sets)} sets are included."
             )
         else:
+            missing_sets = expected_sets - found_sets
+            unexpected_sets = found_sets - expected_sets
+
             record(
                 "FAIL",
                 "Cross-set comparison contents",
-                f"Expected {expected_sets}; found {found_sets}."
+                f"Missing: {missing_sets}; "
+                f"Unexpected: {unexpected_sets}"
             )
+
+
 
         baseline = comparison[
             comparison["market_price_decline_percent"] == 0
         ]
 
-        if len(baseline) == 2:
+        if len(baseline) == len(SETS):
             record(
                 "PASS",
                 "Cross-set baseline scenarios",
-                "Exactly two baseline rows found."
+                f"Exactly {len(SETS)} baseline rows found."
             )
         else:
             record(
                 "FAIL",
                 "Cross-set baseline scenarios",
-                f"Expected 2 rows; found {len(baseline)}."
+                f"Expected {len(SETS)} rows; found {len(baseline)}."
             )
 
 

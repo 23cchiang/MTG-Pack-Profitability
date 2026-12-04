@@ -3,7 +3,7 @@ MTG PACK PROFITABILITY PROJECT VALIDATION
 
 VALIDATION SUMMARY
 ------------------------------
-Passed: 43
+Passed: 151
 Warnings: 0
 Failed: 0
 
@@ -117,6 +117,330 @@ DETAILED RESULTS
 [PASS] FIN expected profit/loss
     Expected value $8.9484 - pack cost $9.34 = $-0.3916
 
+[PASS] Booster probability data
+    File exists.
+
+[PASS] Booster slot summary
+    File exists.
+
+[PASS] Expected value by card
+    File exists.
+
+[PASS] Expected value by slot
+    File exists.
+
+[PASS] TCGplayer price data
+    File exists.
+
+[PASS] Monte Carlo summary
+    File exists.
+
+[PASS] Monte Carlo pack values
+    File exists.
+
+[PASS] EOE variant probabilities
+    Sum = 1.00000000
+
+[PASS] EOE card sheet probabilities
+    All 26 variant-slot groups sum to 1.
+
+[PASS] EOE pack composition
+    Expected cards per pack = 14.000000
+
+[PASS] EOE slot quantity consistency
+    Probability data matches slot summary.
+
+[PASS] EOE price coverage
+    All expected-value card rows are priced.
+
+[PASS] EOE slot price coverage
+    No missing price rows in slot summary.
+
+[PASS] EOE analytical expected value
+    Card total $8.1066; slot total $8.1066
+
+[PASS] EOE analytical vs. simulation
+    Analytical $8.1066; simulated $8.0979; difference $0.0086
+
+[PASS] EOE simulation count
+    200,000 packs simulated.
+
+[PASS] EOE simulation output integrity
+    200,000 pack values available.
+
+[PASS] EOE expected profit/loss
+    Expected value $8.1066 - pack cost $7.60 = $0.5066
+
+[PASS] Booster probability data
+    File exists.
+
+[PASS] Booster slot summary
+    File exists.
+
+[PASS] Expected value by card
+    File exists.
+
+[PASS] Expected value by slot
+    File exists.
+
+[PASS] TCGplayer price data
+    File exists.
+
+[PASS] Monte Carlo summary
+    File exists.
+
+[PASS] Monte Carlo pack values
+    File exists.
+
+[PASS] TDM variant probabilities
+    Sum = 1.00000000
+
+[PASS] TDM card sheet probabilities
+    All 26 variant-slot groups sum to 1.
+
+[PASS] TDM pack composition
+    Expected cards per pack = 14.000000
+
+[PASS] TDM slot quantity consistency
+    Probability data matches slot summary.
+
+[PASS] TDM price coverage
+    All expected-value card rows are priced.
+
+[PASS] TDM slot price coverage
+    No missing price rows in slot summary.
+
+[PASS] TDM analytical expected value
+    Card total $6.4899; slot total $6.4899
+
+[PASS] TDM analytical vs. simulation
+    Analytical $6.4899; simulated $6.4787; difference $0.0112
+
+[PASS] TDM simulation count
+    200,000 packs simulated.
+
+[PASS] TDM simulation output integrity
+    200,000 pack values available.
+
+[PASS] TDM expected profit/loss
+    Expected value $6.4899 - pack cost $6.58 = $-0.0901
+
+[PASS] Booster probability data
+    File exists.
+
+[PASS] Booster slot summary
+    File exists.
+
+[PASS] Expected value by card
+    File exists.
+
+[PASS] Expected value by slot
+    File exists.
+
+[PASS] TCGplayer price data
+    File exists.
+
+[PASS] Monte Carlo summary
+    File exists.
+
+[PASS] Monte Carlo pack values
+    File exists.
+
+[PASS] SOS variant probabilities
+    Sum = 1.00000000
+
+[PASS] SOS card sheet probabilities
+    All 30 variant-slot groups sum to 1.
+
+[PASS] SOS pack composition
+    Expected cards per pack = 14.000000
+
+[PASS] SOS slot quantity consistency
+    Probability data matches slot summary.
+
+[PASS] SOS price coverage
+    All expected-value card rows are priced.
+
+[PASS] SOS slot price coverage
+    No missing price rows in slot summary.
+
+[PASS] SOS analytical expected value
+    Card total $5.2388; slot total $5.2388
+
+[PASS] SOS analytical vs. simulation
+    Analytical $5.2388; simulated $5.2256; difference $0.0132
+
+[PASS] SOS simulation count
+    200,000 packs simulated.
+
+[PASS] SOS simulation output integrity
+    200,000 pack values available.
+
+[PASS] SOS expected profit/loss
+    Expected value $5.2388 - pack cost $4.87 = $0.3688
+
+[PASS] Booster probability data
+    File exists.
+
+[PASS] Booster slot summary
+    File exists.
+
+[PASS] Expected value by card
+    File exists.
+
+[PASS] Expected value by slot
+    File exists.
+
+[PASS] TCGplayer price data
+    File exists.
+
+[PASS] Monte Carlo summary
+    File exists.
+
+[PASS] Monte Carlo pack values
+    File exists.
+
+[PASS] FRA variant probabilities
+    Sum = 1.00000000
+
+[PASS] FRA card sheet probabilities
+    All 1972 variant-slot groups sum to 1.
+
+[PASS] FRA pack composition
+    Expected cards per pack = 14.000000
+
+[PASS] FRA slot quantity consistency
+    Probability data matches slot summary.
+
+[PASS] FRA price coverage
+    All expected-value card rows are priced.
+
+[PASS] FRA slot price coverage
+    No missing price rows in slot summary.
+
+[PASS] FRA analytical expected value
+    Card total $6.3651; slot total $6.3651
+
+[PASS] FRA analytical vs. simulation
+    Analytical $6.3651; simulated $6.3636; difference $0.0015
+
+[PASS] FRA simulation count
+    200,000 packs simulated.
+
+[PASS] FRA simulation output integrity
+    200,000 pack values available.
+
+[PASS] FRA expected profit/loss
+    Expected value $6.3651 - pack cost $5.02 = $1.3451
+
+[PASS] Booster probability data
+    File exists.
+
+[PASS] Booster slot summary
+    File exists.
+
+[PASS] Expected value by card
+    File exists.
+
+[PASS] Expected value by slot
+    File exists.
+
+[PASS] TCGplayer price data
+    File exists.
+
+[PASS] Monte Carlo summary
+    File exists.
+
+[PASS] Monte Carlo pack values
+    File exists.
+
+[PASS] ECL variant probabilities
+    Sum = 1.00000000
+
+[PASS] ECL card sheet probabilities
+    All 26 variant-slot groups sum to 1.
+
+[PASS] ECL pack composition
+    Expected cards per pack = 14.000000
+
+[PASS] ECL slot quantity consistency
+    Probability data matches slot summary.
+
+[PASS] ECL price coverage
+    All expected-value card rows are priced.
+
+[PASS] ECL slot price coverage
+    No missing price rows in slot summary.
+
+[PASS] ECL analytical expected value
+    Card total $5.5149; slot total $5.5149
+
+[PASS] ECL analytical vs. simulation
+    Analytical $5.5149; simulated $5.5143; difference $0.0005
+
+[PASS] ECL simulation count
+    200,000 packs simulated.
+
+[PASS] ECL simulation output integrity
+    200,000 pack values available.
+
+[PASS] ECL expected profit/loss
+    Expected value $5.5149 - pack cost $4.84 = $0.6749
+
+[PASS] Booster probability data
+    File exists.
+
+[PASS] Booster slot summary
+    File exists.
+
+[PASS] Expected value by card
+    File exists.
+
+[PASS] Expected value by slot
+    File exists.
+
+[PASS] TCGplayer price data
+    File exists.
+
+[PASS] Monte Carlo summary
+    File exists.
+
+[PASS] Monte Carlo pack values
+    File exists.
+
+[PASS] TLA variant probabilities
+    Sum = 1.00000000
+
+[PASS] TLA card sheet probabilities
+    All 26 variant-slot groups sum to 1.
+
+[PASS] TLA pack composition
+    Expected cards per pack = 14.000000
+
+[PASS] TLA slot quantity consistency
+    Probability data matches slot summary.
+
+[PASS] TLA price coverage
+    All expected-value card rows are priced.
+
+[PASS] TLA slot price coverage
+    No missing price rows in slot summary.
+
+[PASS] TLA analytical expected value
+    Card total $6.1028; slot total $6.1028
+
+[PASS] TLA analytical vs. simulation
+    Analytical $6.1028; simulated $6.1267; difference $0.0239
+
+[PASS] TLA simulation count
+    200,000 packs simulated.
+
+[PASS] TLA simulation output integrity
+    200,000 pack values available.
+
+[PASS] TLA expected profit/loss
+    Expected value $6.1028 - pack cost $4.87 = $1.2328
+
 [PASS] Comparison output: set_comparison.csv
     File exists.
 
@@ -133,10 +457,10 @@ DETAILED RESULTS
     File exists.
 
 [PASS] Cross-set comparison contents
-    Both DFT and FIN are included.
+    All 8 sets are included.
 
 [PASS] Cross-set baseline scenarios
-    Exactly two baseline rows found.
+    Exactly 8 baseline rows found.
 
 
 FINAL STATUS
