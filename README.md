@@ -226,6 +226,106 @@ source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 ```
 
+## Scripts and Reproducibility
+
+The analysis pipeline is organized into three primary stages: data collection, data processing, and statistical analysis. Each stage produces the inputs required by the subsequent stage.
+
+All commands should be executed from the root directory of the repository.
+
+### 1. Data Collection
+The data collection scripts retrieve card information, booster composition data, and market prices.
+
+**Download MTGJSON card and booster data:**
+```bash
+python3 scripts/data_collection/download_mtgjson.py DFT --booster play
+```
+Replace DFT with the desired set code.
+
+**Download external booster card metadata:**
+```bash
+python3 scripts/data_collection/download_external_booster_cards.py DFT
+```
+This script is used when additional external booster card metadata is needed.
+
+**Download card market prices:**
+```bash
+python3 scripts/data_collection/download_card_prices.py
+```
+This retrieves the MTGJSON card price database used in the project.
+
+### 2. Data Processing
+The data processing scripts extract booster probabilities and prepare card price infomation for analysis.
+
+**Extract booster probabilities:**
+```bash
+python3 scripts/data_processing/extract_booster_probabilities.py DFT play
+```
+**Extract TCGplayer prices:**
+```bash
+python3 scripts/data_processing/extract_tcgplayer_prices.py DFT
+```
+**Match set cards with their market prices:**
+```bash
+python3 scripts/data_processing/match_set_prices.py DFT
+```
+Replace the set code as needed when processing additional sets.
+
+### 3. Analytical Expected Value
+The analytical expected-value script calculates the theoretical monetary value of a booster pack using card probabilities and market prices.
+
+```bash
+python3 scripts/analysis/calculate_expected_value.py DFT play
+```
+The --pack-price argument specifies the purchase cost used to calculate expected profit or loss.
+
+### 4. Monte Carlo Simulation
+
+Monte Carlo simulations estimate the distribution of possible booster pack values by repeatedly sampling card outcomes according to the modeled probabilities.
+
+```bash
+python3 scripts/analysis/simulate_pack_profitability.py DFT play --pack-price 4.99 --n-packs 200000
+```
+The --n-packs argument controls the number of simulated booster openings. The project uses 200,000 simulated packs per set.
+
+### 5. Simulation Analysis and Market-Price Sensitivity
+
+After simulation, the analysis scripts summarize pack outcomes and evaluate how market-price changes affect profitability.
+
+**Analyze simulation results:**
+```bash
+python3 scripts/analysis/analyze_pack_results.py DFT play --pack-price 4.99
+```
+**Analyze market-price sensitivity:**
+```bash
+python3 scripts/analysis/analyze_market_value_sensitivity.py DFT play --pack-price 4.99
+```
+
+### 6. Cross-Set Comparison and Visualization
+
+The project includes additional scripts for consolidating research results, comparing booster sets, and generating visualizations.
+
+These scripts produce comparative tables, reports, and figures used to evaluate differences in expected value, pack profitability, and simulated outcomes across sets.
+
+### 7. Project Validation
+
+The validation script checks the integrity and consistency of the project outputs.
+
+Run the validation script from the repository root:
+
+```bash
+python3 scripts/validation/validation/validate_project.py
+```
+The completed eight-set project validation produced 151 passing checks, zero warnings, and zero failures.
+
+### Reproducibility Notes
+
+- The examples above use Aetherdrift (DFT) and its $4.99 pack-price assumption.
+- Replace the set code and pack price when running scripts for other sets.
+- The project analyzes eight Play Booster sets.
+- Each set's results depend on its booster composition data and recorded market prices. 
+- Reproducing historical results requires using the corresponding input data and assumptions. 
+- Running the data collection scripts again may retrieve updated market data, which can change the resulting expected values and simulations.
+
 ## Visualizations
 
 The project includes several visualizations to examine booster pack value, market-price sensitivity, and profitability across repeated pack openings.
@@ -254,6 +354,30 @@ This visualization examines how opening multiple booster packs affects the proba
 ![Monte Carlo Pack Value Distributions](results/comparisons/figures/pack_value_distributions.png)
 
 These histograms illustrate the distribution of simulated booster pack values, highlighting the variability of individual pack outcomes.
+
+### 5. Generate Market-Price Sensitivity Comparisons
+
+![Market-Price Sensitivity Comparison](results/comparisons/figures/market_price_sensitivity_comparison.png)
+
+This visualization examines how declining card market prices affect expected pack value, mean profit or loss, and the probability of recovering the original pack cost.
+
+### 6. Generate Multi-Pack Recovery Comparisons
+
+![Multi-Pack Recovery Probability](results/comparisons/figures/multi_pack_recovery_probability.png)
+
+This visualization compares the probability of recovering total purchase costs across different numbers of booster pack openings.
+
+### 7. Generate Monte Carlo Pack Value Distributions
+
+![Monte Carlo Pack Value Distributions](results/comparisons/figures/pack_value_distributions.png)
+
+These histograms illustrate the distribution of simulated booster pack values, highlighting the variability of individual pack outcomes.
+
+### 8. Generate Pack Value Percentile Comparisons
+
+![Pack Value Percentiles](results/comparisons/figures/pack_value_percentiles.png)
+
+This visualization compares simulated pack values at selected percentiles, illustrating differences in typical outcomes and the upper tail of the value distributions.
 
 **Figure Scope:** These visualizations represent the Aetherdrift (DFT) and Final Fantasy (FIN) analyses.
 
