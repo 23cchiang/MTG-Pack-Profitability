@@ -381,24 +381,133 @@ This visualization compares simulated pack values at selected percentiles, illus
 
 **Figure Scope:** These visualizations represent the Aetherdrift (DFT) and Final Fantasy (FIN) analyses.
 
-### Data Sources
+## Data Sources
 
-[MTGJSON](https://mtgjson.com/) – Card information, UUIDs, and booster pack configurations.
+This project uses publicly available Magic: The Gathering card, booster composition, and market-price data.
 
-[TCGplayer](https://www.tcgplayer.com/) – Market price data used for card valuations.
+### 1. MTGJSON
 
-[Scryfall API](https://api.scryfall.com/cards/search?format=csv&order=set&q=s:SETCODE) – Additional card and price data reference.
+[MTGJSON](https://mtgjson.com/) is the primary data source for card metadata and booster composition information.
 
-[Wizards of the Coast: Reality Fracture – Collecting](https://magic.wizards.com/en/news/feature/collecting-reality-fracture) – Booster pack composition and product information.
+The project uses MTGJSON data to obtain:
+- Card names and identifiers.
+- Set information and card metadata.
+- Booster configurations and card slot distributions.
+- Booster variant weights and card sheet probabilities.
+- External card identifiers referenced by booster configurations.
 
-### Limitations
+The project retrieves set data through the MTGJSON API and uses its compressed card price database.
 
-- Market prices fluctuate and may change after the data collection date.
-- Market value does not guarantee that a card can be sold for that amount.
-- The analysis does not deduct seller fees, shipping, or other resale expenses.
-- Simulated outcomes depend on the accuracy of the booster probability configurations.
-- The analysis currently covers selected sets rather than every Magic: The Gathering expansion.
-- Multi-pack simulations model probabilistic outcomes and do not guarantee actual pack-opening results.
+### 2. TCGplayer Market Prices
+
+Card market prices are obtained from the MTGJSON card price database, using records provided by TCGplayer.
+
+The price extraction process filters for:
+- TCGplayer price records.
+- United States dollar (USD) currency.
+- Paper game availability.
+- Retail listings.
+
+The latest available price for each card and finish is retained for the analysis.
+
+### 3. Pack Purchase Prices
+
+Each booster set is assigned a pack purchase price used to calculate expected profit or loss.
+
+These prices are treated as project assumptions and are separate from the card market prices used to estimate pack value.
+
+### Data Availability
+
+- [MTGJSON API Documentation](https://mtgjson.com/api/v5/)
+- [MTGJSON Website](https://mtgjson.com/)
+- [TCGplayer](https://www.tcgplayer.com/)
+
+## Limitations and Assumptions
+
+Although this project uses analytical probability models and Monte Carlo simulations to evaluate booster pack profitability, several assumptions and limitations should be considered when interpreting the results.
+
+### 1. Market Price Volatility
+
+Individual Magic: The Gathering card prices fluctuate over time due to supply, demand, tournament performance, collector interest, and market availability.
+
+The analysis uses recorded market prices as inputs. These prices represent a snapshot of the market rather than guaranteed future selling prices.
+
+### 2. Pack Purchase Price Assumptions
+
+Each set is assigned a fixed pack purchase price for the expected-value and profitability calculations.
+
+Actual purchase prices may vary depending on the retailer, location, promotions, availability, and purchasing method.
+
+### 3. Booster Composition
+
+The probability model relies on the booster configurations and card distributions represented in the source data.
+
+The accuracy of the expected-value calculations depends on these configurations accurately representing the booster products being studied.
+
+### 4. Monte Carlo Simulation
+
+Monte Carlo simulations use random sampling to approximate the distribution of possible booster pack outcomes.
+
+Although 200,000 packs are simulated for each set, simulation results remain estimates and may differ slightly from analytical expected values.
+
+### 5. Individual Pack Variability
+
+Expected value represents a long-run average and does not guarantee that an individual booster pack will recover its purchase cost.
+
+A small number of high-value cards can substantially influence the mean pack value, even when most packs have considerably lower values.
+
+### 6. Market-Price Sensitivity
+
+The sensitivity analysis applies uniform market-price declines of 0%, 10%, 20%, and 30%.
+
+Actual card prices do not necessarily decline uniformly. Individual cards may experience different price movements depending on demand and availability.
+
+### 7. Transaction and Selling Costs
+
+The profitability calculations compare estimated card market value with booster purchase cost.
+
+Additional expenses, such as marketplace fees, shipping, taxes, and the time required to sell individual cards, are not necessarily reflected in the modeled profit or loss.
+
+Consequently, estimated pack profitability should not be interpreted as guaranteed realized profit.
+
+## Future Research
+
+Several extensions could expand the scope and analytical depth of this project.
+
+### 1. Expanded Set Comparisons
+
+Future work could incorporate additional Magic: The Gathering sets to evaluate how booster profitability changes across different releases, themes, and product types.
+
+### 2. Historical Market Price Analysis
+
+Rather than relying on a single market-price snapshot, future analysis could incorporate historical card prices to examine how expected pack value changes over time.
+
+This would allow comparisons between initial release prices, post-release price movements, and longer-term market trends.
+
+### 3. Alternative Booster Products
+
+The current project focuses on Play Boosters. Future research could compare Play Boosters with Collector Boosters and other sealed products to investigate differences in expected value, variability, and profitability.
+
+### 4. Advanced Risk Analysis
+
+Additional statistical measures could be incorporated to evaluate the uncertainty associated with opening booster packs.
+
+Potential extensions include:
+- Standard deviation and variance of pack values.
+- Probability of experiencing a financial loss.
+- Value-at-Risk (VaR) estimates.
+- Confidence intervals for simulated expected values.
+- Probability of recovering costs across different purchasing quantities.
+
+### 5. Realized Profitability
+
+Future versions of the project could incorporate marketplace fees, shipping expenses, taxes, and selling constraints to estimate realized profit rather than relying exclusively on card market value.
+
+### 6. Automated Market Monitoring
+
+An automated data collection pipeline could periodically retrieve updated card prices and recalculate expected values.
+
+This would allow the project to monitor changes in booster profitability as the secondary market evolves.
 
 ### Author
 Developed by Chloe Chiang as a mathematical modeling and data analysis project for MATH 421 at Rochester Institute of Technology.
