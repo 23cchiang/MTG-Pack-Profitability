@@ -509,5 +509,5 @@ An automated data collection pipeline could periodically retrieve updated card p
 
 This would allow the project to monitor changes in booster profitability as the secondary market evolves.
 
-### Author
+## Author
 Developed by Chloe Chiang as a mathematical modeling and data analysis project for MATH 421 at Rochester Institute of Technology.
