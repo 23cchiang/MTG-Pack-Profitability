@@ -22,51 +22,79 @@ TABLES.mkdir(parents=True, exist_ok=True)
 
 
 # --------------------------------------------------
-# LOAD SENSITIVITY DATA
+# LOAD SENSITIVITY DATA FOR ALL EIGHT SETS
 # --------------------------------------------------
 
-dft_path = (
-    RESULTS / "DFT" / "tables"
-    / "DFT_market_value_recovery_and_sensitivity.csv"
-)
+SET_CODES = [
+    "DFT", "FIN", "EOE", "TDM",
+    "SOS", "FRA", "ECL", "TLA"
+]
 
-fin_path = (
-    RESULTS / "FIN" / "tables"
-    / "FIN_market_value_recovery_and_sensitivity.csv"
-)
-
-dft = pd.read_csv(dft_path)
-fin = pd.read_csv(fin_path)
-
-
-# --------------------------------------------------
-# FILTER STANDARD BASELINE SCENARIOS
-# --------------------------------------------------
-
-dft = dft[
-    dft["finish_assumption"] == "SPG nonfoil baseline"
-].copy()
-
-fin = fin[
-    fin["finish_assumption"] == "Standard baseline"
-].copy()
+BASELINE_LABELS = {
+    "DFT": ["Standard baseline", "SPG nonfoil baseline"],
+    "FIN": ["Standard baseline"],
+    "EOE": ["Standard baseline"],
+    "TDM": ["Standard baseline"],
+    "SOS": ["Standard baseline"],
+    "FRA": ["Standard baseline"],
+    "ECL": ["Standard baseline"],
+    "TLA": ["Standard baseline"],
+}
 
 expected_declines = [0.0, 10.0, 20.0, 30.0]
 
-for name, data in [("DFT", dft), ("FIN", fin)]:
-    actual = sorted(data["market_price_decline_percent"].tolist())
+sensitivity_frames = []
+
+for set_code in SET_CODES:
+
+    file_path = (
+        RESULTS / set_code / "tables"
+        / f"{set_code}_market_value_recovery_and_sensitivity.csv"
+    )
+
+    if not file_path.exists():
+        raise FileNotFoundError(
+            f"Missing sensitivity results for {set_code}: {file_path}"
+        )
+
+    data = pd.read_csv(file_path)
+
+    available_labels = data["finish_assumption"].dropna().unique()
+
+    baseline_label = next(
+        (
+            label for label in BASELINE_LABELS[set_code]
+            if label in available_labels
+        ),
+        None
+    )
+
+    if baseline_label is None:
+        raise ValueError(
+            f"No recognized baseline for {set_code}. "
+            f"Available labels: {list(available_labels)}"
+        )
+
+    data = data[
+        data["finish_assumption"] == baseline_label
+    ].copy()
+
+    data = data.sort_values("market_price_decline_percent")
+
+    actual = data["market_price_decline_percent"].tolist()
 
     if actual != expected_declines:
         raise ValueError(
-            f"Unexpected price-decline scenarios for {name}: {actual}"
+            f"Unexpected price-decline scenarios for {set_code}: {actual}"
         )
 
-dft = dft.sort_values("market_price_decline_percent")
-fin = fin.sort_values("market_price_decline_percent")
+    data["set_code"] = set_code
+    sensitivity_frames.append(data)
 
-
-# Save combined comparison data
-comparison = pd.concat([dft, fin], ignore_index=True)
+comparison = pd.concat(
+    sensitivity_frames,
+    ignore_index=True
+)
 
 table_path = TABLES / "market_price_sensitivity_comparison.csv"
 comparison.to_csv(table_path, index=False)
@@ -79,146 +107,128 @@ comparison.to_csv(table_path, index=False)
 print("\nMARKET-PRICE SENSITIVITY COMPARISON")
 print("=" * 75)
 
-for name, data in [("Aetherdrift (DFT)", dft),
-                   ("Final Fantasy (FIN)", fin)]:
+for set_code in SET_CODES:
 
-    print(f"\n{name}")
+    data = comparison[
+        comparison["set_code"] == set_code
+    ]
+
+    print(f"\n{set_code}")
 
     for _, row in data.iterrows():
         print(
-            f"Price decline: {row['market_price_decline_percent']:5.1f}% | "
-            f"Mean value: ${row['mean_pack_market_value_usd']:6.2f} | "
-            f"Mean P/L: ${row['mean_profit_loss_per_pack_usd']:6.2f} | "
+            f"Price decline: "
+            f"{row['market_price_decline_percent']:5.1f}% | "
+            f"Mean value: "
+            f"${row['mean_pack_market_value_usd']:6.2f} | "
+            f"Mean P/L: "
+            f"${row['mean_profit_loss_per_pack_usd']:6.2f} | "
             f"Recovery probability: "
             f"{row['probability_pack_value_at_least_cost_percent']:.2f}%"
         )
 
-    print(
-        f"Break-even price decline: "
-        f"{data['break_even_price_decline_percent'].iloc[0]:.2f}%"
-    )
-
 
 # --------------------------------------------------
-# EXTRACT SERIES
+# CREATE THREE-PANEL SENSITIVITY COMPARISON
 # --------------------------------------------------
 
 declines = expected_declines
 
-dft_values = dft["mean_pack_market_value_usd"]
-fin_values = fin["mean_pack_market_value_usd"]
+fig, axes = plt.subplots(
+    1, 3,
+    figsize=(21, 7)
+)
 
-dft_profit = dft["mean_profit_loss_per_pack_usd"]
-fin_profit = fin["mean_profit_loss_per_pack_usd"]
+for set_code in SET_CODES:
 
-dft_recovery = dft[
-    "probability_pack_value_at_least_cost_percent"
-]
+    data = comparison[
+        comparison["set_code"] == set_code
+    ].sort_values("market_price_decline_percent")
 
-fin_recovery = fin[
-    "probability_pack_value_at_least_cost_percent"
-]
+    values = data["mean_pack_market_value_usd"]
+    profit = data["mean_profit_loss_per_pack_usd"]
+    recovery = data[
+        "probability_pack_value_at_least_cost_percent"
+    ]
 
-dft_pack_price = 4.99
-fin_pack_price = 9.34
+    # Panel 1: Mean pack market value
+    ax = axes[0]
+
+    ax.plot(
+        declines,
+        values,
+        marker="o",
+        linewidth=2,
+        markersize=6,
+        label=set_code
+    )
+
+    # Panel 2: Mean profit/loss per pack
+    ax = axes[1]
+
+    ax.plot(
+        declines,
+        profit,
+        marker="o",
+        linewidth=2,
+        markersize=6,
+        label=set_code
+    )
+
+    # Panel 3: Probability of recovering pack cost
+    ax = axes[2]
+
+    ax.plot(
+        declines,
+        recovery,
+        marker="o",
+        linewidth=2,
+        markersize=6,
+        label=set_code
+    )
 
 
 # --------------------------------------------------
-# CREATE THREE-PANEL CHART
+# PANEL FORMATTING
 # --------------------------------------------------
 
-fig, axes = plt.subplots(1, 3, figsize=(19, 6))
+axes[0].set_title("Mean Pack Market Value")
+axes[0].set_xlabel("Market Price Decline (%)")
+axes[0].set_ylabel("Expected Pack Value ($)")
+axes[0].set_xticks(declines)
+axes[0].grid(True, alpha=0.3)
 
-
-# Panel 1: Mean pack market value
-ax = axes[0]
-
-ax.plot(
-    declines, dft_values,
-    marker="o", linewidth=2,
-    markersize=7, label="Aetherdrift (DFT)"
-)
-
-ax.plot(
-    declines, fin_values,
-    marker="s", linewidth=2,
-    markersize=7, label="Final Fantasy (FIN)"
-)
-
-ax.axhline(
-    dft_pack_price,
-    linestyle="--",
-    linewidth=1.5,
-    label="DFT pack cost ($4.99)"
-)
-
-ax.axhline(
-    fin_pack_price,
-    linestyle=":",
-    linewidth=1.8,
-    label="FIN pack cost ($9.34)"
-)
-
-ax.set_title("Mean Pack Market Value")
-ax.set_xlabel("Market Price Decline (%)")
-ax.set_ylabel("Expected Pack Value ($)")
-ax.set_xticks(declines)
-ax.grid(True, alpha=0.3)
-ax.legend(fontsize=8)
-
-
-# Panel 2: Mean profit/loss
-ax = axes[1]
-
-ax.plot(
-    declines, dft_profit,
-    marker="o", linewidth=2,
-    markersize=7, label="Aetherdrift (DFT)"
-)
-
-ax.plot(
-    declines, fin_profit,
-    marker="s", linewidth=2,
-    markersize=7, label="Final Fantasy (FIN)"
-)
-
-ax.axhline(
+axes[1].set_title("Mean Profit/Loss Per Pack")
+axes[1].set_xlabel("Market Price Decline (%)")
+axes[1].set_ylabel("Mean Profit/Loss ($)")
+axes[1].set_xticks(declines)
+axes[1].axhline(
     0,
     linestyle="--",
-    linewidth=1.5,
+    color="black",
+    linewidth=1.2,
     label="Break-even"
 )
+axes[1].grid(True, alpha=0.3)
 
-ax.set_title("Mean Profit/Loss Per Pack")
-ax.set_xlabel("Market Price Decline (%)")
-ax.set_ylabel("Mean Profit/Loss ($)")
-ax.set_xticks(declines)
-ax.grid(True, alpha=0.3)
-ax.legend(fontsize=8)
+axes[2].set_title("Probability of Recovering Pack Cost")
+axes[2].set_xlabel("Market Price Decline (%)")
+axes[2].set_ylabel("Recovery Probability (%)")
+axes[2].set_xticks(declines)
+axes[2].set_ylim(0, 100)
+axes[2].grid(True, alpha=0.3)
 
 
-# Panel 3: Probability of recovering pack cost
-ax = axes[2]
+# Shared legend
+handles, labels = axes[0].get_legend_handles_labels()
 
-ax.plot(
-    declines, dft_recovery,
-    marker="o", linewidth=2,
-    markersize=7, label="Aetherdrift (DFT)"
+fig.legend(
+    handles,
+    labels,
+    loc="upper center",
+    ncol=8,
+    bbox_to_anchor=(0.5, 0.98)
 )
-
-ax.plot(
-    declines, fin_recovery,
-    marker="s", linewidth=2,
-    markersize=7, label="Final Fantasy (FIN)"
-)
-
-ax.set_title("Probability of Recovering Pack Cost")
-ax.set_xlabel("Market Price Decline (%)")
-ax.set_ylabel("Recovery Probability (%)")
-ax.set_xticks(declines)
-ax.set_ylim(0, 100)
-ax.grid(True, alpha=0.3)
-ax.legend(fontsize=8)
 
 
 # --------------------------------------------------
@@ -226,27 +236,30 @@ ax.legend(fontsize=8)
 # --------------------------------------------------
 
 fig.suptitle(
-    "Market-Price Sensitivity Analysis",
-    fontsize=16
+    "Market-Price Sensitivity Across Eight Sets",
+    fontsize=17,
+    y=1.04
 )
 
 fig.text(
     0.5,
-    0.01,
+    -0.01,
     "Standard baseline finish assumptions; "
     "market prices reduced uniformly across all card values.",
     ha="center",
-    fontsize=9
+    fontsize=10
 )
 
-plt.tight_layout(rect=[0, 0.04, 1, 0.94])
+plt.tight_layout(rect=[0, 0.04, 1, 0.90])
 
 
 # --------------------------------------------------
 # SAVE FIGURE
 # --------------------------------------------------
 
-figure_path = FIGURES / "market_price_sensitivity_comparison.png"
+figure_path = (
+    FIGURES / "market_price_sensitivity_comparison.png"
+)
 
 plt.savefig(
     figure_path,

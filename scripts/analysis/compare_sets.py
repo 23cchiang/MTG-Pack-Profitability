@@ -31,6 +31,17 @@ import matplotlib.pyplot as plt
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
+ANALYTICAL_EXPECTED_VALUES = {
+    "DFT": 5.3067,
+    "FIN": 8.9484,
+    "EOE": 8.1066,
+    "TDM": 6.4899,
+    "SOS": 5.2388,
+    "FRA": 6.3651,
+    "ECL": 5.5149,
+    "TLA": 6.1028,
+}
+
 SET_CONFIG = {
     "DFT": {
         "name": "Aetherdrift",
@@ -181,6 +192,13 @@ def create_value_vs_cost_chart(comparison, figures_dir):
         comparison["market_price_decline_percent"] == 0
     ].copy()
 
+    baseline["analytical_expected_value_usd"] = (
+        baseline["set_code"].map(ANALYTICAL_EXPECTED_VALUES)
+    )
+
+    if baseline["analytical_expected_value_usd"].isna().any():
+        raise ValueError("Missing analytical expected value for a set.")
+
     fig, ax = plt.subplots(figsize=(14, 7))
 
     x = range(len(baseline))
@@ -188,25 +206,24 @@ def create_value_vs_cost_chart(comparison, figures_dir):
 
     ax.bar(
         [i - width / 2 for i in x],
-        baseline["mean_pack_market_value_usd"],
+        baseline["analytical_expected_value_usd"],
         width,
-        label="Mean simulated pack value"
+        label="Analytical expected value"
     )
 
     ax.bar(
         [i + width / 2 for i in x],
         baseline["pack_price_usd"],
         width,
-        label="Pack cost"
+        label="Pack purchase price"
     )
 
-    ax.set_title("Expected Market Value vs. Pack Cost Across Eight Sets")
+    ax.set_title(
+        "Analytical Expected Market Value vs. Pack Cost Across Eight Sets"
+    )
     ax.set_ylabel("Value (USD)")
     ax.set_xticks(list(x))
-    ax.set_xticklabels(
-        baseline["set_code"],
-        rotation=0
-    )
+    ax.set_xticklabels(baseline["set_code"])
 
     ax.legend()
     ax.grid(axis="y", alpha=0.3)
@@ -218,7 +235,6 @@ def create_value_vs_cost_chart(comparison, figures_dir):
     plt.close(fig)
 
     print(f"Created chart: {output_path}")
-
 
 def create_sensitivity_chart(comparison, figures_dir):
     fig, ax = plt.subplots(figsize=(13, 7))
