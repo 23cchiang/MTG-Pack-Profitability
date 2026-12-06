@@ -150,6 +150,7 @@ def main():
 
     single_pack_rows = []
     multi_pack_rows = []
+    raw_session_frames = []
 
     print(
         f"Analyzing {set_code} {booster_type.title()} "
@@ -242,6 +243,21 @@ def main():
                 recovery_percent = (
                     total_market_value / total_cost * 100
                 )
+                # Save individual session outcomes for baseline CDF analysis.
+                # Only retain the 0% market-price-decline scenario.
+
+                if np.isclose(decline, 0.0):
+                    raw_session_frames.append(
+                        pd.DataFrame({
+                            "set_code": set_code,
+                            "booster_type": booster_type,
+                            "finish_assumption": finish_assumption,
+                            "market_price_decline_percent": decline * 100,
+                            "packs_opened": number_of_packs,
+                            "session_number": np.arange(1, SESSIONS + 1),
+                            "net_profit_loss_usd": profit_loss
+                        })
+                    )
 
                 multi_pack_rows.append({
                     "set_code": set_code,
@@ -287,6 +303,10 @@ def main():
     single_df = pd.DataFrame(single_pack_rows)
     multi_df = pd.DataFrame(multi_pack_rows)
 
+    raw_sessions_df = pd.concat(
+        raw_session_frames,
+        ignore_index=True
+    )
     if single_df.empty or multi_df.empty:
         raise ValueError(
             "No sensitivity results were generated."
@@ -305,6 +325,10 @@ def main():
         tables_dir
         / f"{set_code}_market_value_multi_pack_sensitivity.csv"
     )
+    raw_sessions_path = (
+        tables_dir
+        / f"{set_code}_multi_pack_session_profit_loss.csv"
+    )
 
     report_path = (
         reports_dir
@@ -322,6 +346,7 @@ def main():
 
     single_df.to_csv(single_path, index=False)
     multi_df.to_csv(multi_path, index=False)
+    raw_sessions_df.to_csv(raw_sessions_path, index=False)
 
     # --------------------------------------------------
     # Create chart
