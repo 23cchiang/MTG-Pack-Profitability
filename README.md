@@ -81,11 +81,40 @@ Because individual card prices fluctuate, the project evaluates how changes in m
 
 Market-price decline scenarios of 0%, 10%, 20%, and 30% are applied to examine how sensitive expected pack value and profitability are to declining card prices.
 
-### 6. Cross-Set Comparison
 
-Because individual card prices fluctuate, the project evaluates how changes in market prices affect booster profitability.
+### 6. Cross-Set Comparison and Visualization
 
-Market-price decline scenarios of 0%, 10%, 20%, and 30% are applied to examine how sensitive expected pack value and profitability are to declining card prices.
+The project includes scripts for consolidating results, comparing booster sets, and generating visualizations.
+
+**Generate multi-pack profit/loss CDFs:**
+
+```bash
+python3 scripts/analysis/visualize_multi_pack_profit_loss_cdf.py
+```
+
+This script reads the saved multi-pack session results for all eight sets and generates cumulative distribution plots of net profit or loss.
+
+**Generate analytical expected-value convergence comparisons:**
+
+```bash
+python3 scripts/analysis/visualize_expected_value_convergence.py
+```
+
+This script compares analytical expected values with Monte Carlo sample means and generates running-mean convergence plots using 200,000 simulated packs per set.
+
+The resulting figures and summary tables are saved under:
+
+```text
+results/comparisons/
+├── analytical_vs_monte_carlo_ev.csv
+├── multi_pack_profit_loss_cdf_summary.csv
+└── figures/
+    ├── analytical_vs_monte_carlo_ev.png
+    ├── monte_carlo_running_mean_convergence.png
+    └── multi_pack_profit_loss_cdfs_all_sets.png
+```
+
+The multi-pack CDF analysis uses 50,000 simulated sessions for each of four pack quantities: 10, 20, 36, and 100 packs.
 
 ## Results and Key Findings
 
@@ -99,7 +128,7 @@ The analytical expected-value calculations and Monte Carlo simulations were comp
 | Final Fantasy (FIN)              | $9.34      | $8.9484                   | $8.9310              | -$0.3916             |
 | Edge of Eternities (EOE)         | $7.60      | $8.1066                   | $8.0979              | +$0.5066             |
 | Tarkir: Dragonstorm (TDM)        | $6.58      | $6.4899                   | $6.4787              | -$0.0901             |
-| Secrets of Strixhaven (SOS)      | $4.87      | $5.2388                   | $5.2256              | -$0.3688             |
+| Secrets of Strixhaven (SOS)      | $4.87      | $5.2388                   | $5.2256              | +$0.3688             |
 | Reality Fracture (FRA)           | $5.02      | $6.3651                   | $6.3636              | +$1.3451             |
 | Lorwyn Eclipsed (ECL)            | $4.84      | $5.5149                   | $5.5143              | +$0.6749             |
 | Avatar: The Last Airbender (TLA) | $4.87      | $6.1028                   | $6.1267              | +$1.2328             |
@@ -113,15 +142,66 @@ Under the market-price and pack-cost assumptions used in this analysis:
 - Final Fantasy has the largest negative expected profit per pack, at approximately $0.39.
 - Tarkir: Dragonstorm is closest to its break-even, with an expected loss of approximately $0.09 per pack.
 
-### 3. Analytical and Simulation Comparison
 
-The analytical expected values and Monte Carlo simulated mean values are close across all eight sets.
+### 3. Analytical and Monte Carlo Convergence
 
-This agreement provides a consistency check between the probability-based expected-value calculations and the empirical simulation results.
+The analytical expected-value calculations were compared against the Monte Carlo sample means for all eight Play Booster sets. Each set was simulated using 200,000 individual booster pack openings, resulting in 1,600,000 simulated pack outcomes across the project.
 
-Small differences are expected because Monte Carlo simulations use randomly sampled outcomes. The simulated mean is an estimate of the analytical expected value rather than an exact replacement for it.
+| Set | Analytical EV | Monte Carlo Mean | Absolute Difference |
+|-----|--------------:|-----------------:|--------------------:|
+| DFT | $5.3067 | $5.3227 | $0.0160 |
+| FIN | $8.9484 | $8.9310 | $0.0174 |
+| EOE | $8.1066 | $8.0979 | $0.0087 |
+| TDM | $6.4899 | $6.4787 | $0.0112 |
+| SOS | $5.2388 | $5.2256 | $0.0132 |
+| FRA | $6.3651 | $6.3636 | $0.0015 |
+| ECL | $5.5149 | $5.5143 | $0.0006 |
+| TLA | $6.1028 | $6.1267 | $0.0239 |
 
-### 4. Interpretation
+The absolute differences between analytical and simulated expected values were small across all eight sets. The largest difference was approximately $0.024 per pack for TLA, while the smallest was approximately $0.001 per pack for ECL.
+
+The close agreement provides evidence that the Monte Carlo simulation is consistent with the analytical probability model. Small differences are expected because Monte Carlo sample means are subject to random sampling variation.
+
+The running sample mean was also examined as the number of simulated packs increased. Across all eight sets, the running means stabilized near their corresponding analytical expected values.
+
+![Analytical Expected Value vs. Monte Carlo Sample Mean](results/comparisons/figures/analytical_vs_monte_carlo_ev.png)
+
+![Monte Carlo Running Mean Convergence](results/comparisons/figures/monte_carlo_running_mean_convergence.png)
+
+
+### 4. Multi-Pack Net Profit/Loss Distributions
+
+In addition to evaluating individual booster packs, the project examines the financial outcomes of opening multiple packs within a single purchasing session.
+
+For each set, 50,000 simulated opening sessions were generated for each of four purchasing quantities: 10, 20, 36, and 100 packs. Each session's net profit or loss was calculated as:
+
+$$
+P_{s,n} = \sum_{r=1}^{n} V_{s,r} - nC_s
+$$
+
+where:
+- $P_{s,n}$ represents the net profit or loss for set $s$ when opening $n$ packs.
+- $V_{s,r}$ represents the market value of the cards obtained from pack $r$.
+- $C_s$ represents the assumed purchase price of one pack.
+- $n$ represents the number of packs opened.
+
+The empirical cumulative distribution function (CDF) was used to examine the distribution of net financial outcomes:
+
+$$
+F_{s,n}(x) = P(P_{s,n} \leq x)
+$$
+
+The analysis compares the probability of experiencing a net loss or achieving a nonnegative financial outcome across different purchasing quantities.
+
+![Multi-Pack Net Profit/Loss CDFs](results/comparisons/figures/multi_pack_profit_loss_cdfs_all_sets.png)
+
+The simulations show differences in financial recovery probabilities across sets and purchasing quantities. FRA and TLA generally exhibit high probabilities of recovering total purchase costs, while FIN and TDM show weaker recovery outcomes.
+
+Increasing the number of packs does not guarantee a higher probability of recovering the total purchase cost. The distribution of outcomes depends on each set's expected value relative to its purchase price, as well as the variability of individual pack values.
+
+The results represent estimated market-value recovery rather than realized cash profit. Selling fees, shipping, taxes, and other transaction costs are not included.
+
+### 5. Interpretation
 
 These results suggest that the modeled financial value of opening Play Booster packs varies considerably across sets. Differences in card prices, booster composition, and pack purchase costs contribute to these variations.
 
@@ -159,7 +239,9 @@ MTG-Pack-Profitability/
 │   │   ├── compare_sets.py
 │   │   ├── consolidate_research_results.py
 │   │   ├── simulate_pack_profitability.py
+│   │   ├── visualize_expected_value_convergence.py
 │   │   ├── visualize_market_price_sensitivity.py
+│   │   ├── visualize_multi_pack_profit_loss_cdf.py
 │   │   ├── visualize_multi_pack_recovery.py
 │   │   ├── visualize_pack_value_distributions.py
 │   │   └── visualize_pack_value_percentiles.py
@@ -188,7 +270,9 @@ MTG-Pack-Profitability/
 │   ├── comparisons/
 │   │   ├── figures/
 │   │   ├── tables/
+│   │   ├── analytical_vs_monte_carlo_ev.csv
 │   │   ├── multi_pack_comparison.csv
+│   │   ├── multi_pack_profit_loss_cdf_summary.csv
 │   │   ├── set_comparison.csv
 │   │   └── set_comparison_report.txt
 │   │
@@ -313,7 +397,7 @@ The validation script checks the integrity and consistency of the project output
 Run the validation script from the repository root:
 
 ```bash
-python3 scripts/validation/validation/validate_project.py
+python3 scripts/validation/validate_project.py
 ```
 The completed eight-set project validation produced 151 passing checks, zero warnings, and zero failures.
 
@@ -326,60 +410,54 @@ The completed eight-set project validation produced 151 passing checks, zero war
 - Reproducing historical results requires using the corresponding input data and assumptions. 
 - Running the data collection scripts again may retrieve updated market data, which can change the resulting expected values and simulations.
 
+
 ## Visualizations
 
-The project includes several visualizations to examine booster pack value, market-price sensitivity, and profitability across repeated pack openings.
-
+The project includes visualizations examining expected value, pack-level variability, market-price sensitivity, multi-pack financial outcomes, and Monte Carlo convergence.
 
 ### 1. Market-Price Sensitivity Analysis
 
 ![Market-Price Sensitivity Analysis](results/comparisons/figures/market_price_sensitivity.png)
 
-This visualization examines how uniform declines in card market prices affect expected pack value, mean profit or loss, and the probability of recovering the original pack cost.
+Examines how uniform declines in card market prices affect expected pack value, mean profit or loss, and the probability of recovering the original pack cost.
 
 ### 2. Monte Carlo Pack Value Percentiles
 
 ![Monte Carlo Pack Value Percentiles](results/comparisons/figures/pack_value_percentiles.png)
 
-This figure compares simulated pack values at selected percentiles, including the 10th, 25th, 50th, 75th, 90th, 95th, and 99th percentiles.
+Compares simulated pack values at selected percentiles, illustrating differences in typical outcomes and the upper tail of the value distributions.
 
-### 3. Multi-Pack Profitability Comparison
+### 3. Multi-Pack Recovery Probability
 
-![Multi-Pack Profitability Comparison](results/comparisons/figures/multi_pack_recovery_probability.png)
+![Multi-Pack Recovery Probability](results/comparisons/figures/multi_pack_recovery_probability.png)
 
-This visualization examines how opening multiple booster packs affects the probability of recovering total purchase costs and the expected mean profit or loss.
+Examines how opening multiple booster packs affects the probability of recovering total purchase costs.
 
 ### 4. Monte Carlo Pack Value Distributions
 
 ![Monte Carlo Pack Value Distributions](results/comparisons/figures/pack_value_distributions.png)
 
-These histograms illustrate the distribution of simulated booster pack values, highlighting the variability of individual pack outcomes.
+Illustrates the distribution of simulated booster pack values and the variability of individual pack outcomes.
 
-### 5. Generate Market-Price Sensitivity Comparisons
+### 5. Analytical Expected Value vs. Monte Carlo Sample Mean
 
-![Market-Price Sensitivity Comparison](results/comparisons/figures/market_price_sensitivity_comparison.png)
+![Analytical vs Monte Carlo EV](results/comparisons/figures/analytical_vs_monte_carlo_ev.png)
 
-This visualization examines how declining card market prices affect expected pack value, mean profit or loss, and the probability of recovering the original pack cost.
+Compares analytical expected values with Monte Carlo sample means across all eight sets. The reference line represents perfect agreement between the two estimates.
 
-### 6. Generate Multi-Pack Recovery Comparisons
+### 6. Monte Carlo Running Mean Convergence
 
-![Multi-Pack Recovery Probability](results/comparisons/figures/multi_pack_recovery_probability.png)
+![Monte Carlo Running Mean Convergence](results/comparisons/figures/monte_carlo_running_mean_convergence.png)
 
-This visualization compares the probability of recovering total purchase costs across different numbers of booster pack openings.
+Shows how the cumulative sample mean evolves across 200,000 simulated pack openings for each set. Horizontal reference lines indicate analytical expected values. The displayed range begins at simulation 1,000, while all observations are included in the cumulative calculations.
 
-### 7. Generate Monte Carlo Pack Value Distributions
+### 7. Multi-Pack Net Profit/Loss CDFs
 
-![Monte Carlo Pack Value Distributions](results/comparisons/figures/pack_value_distributions.png)
+![Multi-Pack Net Profit/Loss CDFs](results/comparisons/figures/multi_pack_profit_loss_cdfs_all_sets.png)
 
-These histograms illustrate the distribution of simulated booster pack values, highlighting the variability of individual pack outcomes.
+Compares cumulative distributions of net profit or loss for sessions opening 10, 20, 36, and 100 packs across all eight sets.
 
-### 8. Generate Pack Value Percentile Comparisons
-
-![Pack Value Percentiles](results/comparisons/figures/pack_value_percentiles.png)
-
-This visualization compares simulated pack values at selected percentiles, illustrating differences in typical outcomes and the upper tail of the value distributions.
-
-**Figure Scope:** These visualizations represent the Aetherdrift (DFT) and Final Fantasy (FIN) analyses.
+**Figure Scope:** The cross-set expected-value, convergence, and multi-pack CDF visualizations cover all eight analyzed Play Booster sets. Other figures may represent specific sets or subsets of the project.
 
 ## Data Sources
 
